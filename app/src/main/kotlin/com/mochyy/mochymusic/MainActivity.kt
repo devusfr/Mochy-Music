@@ -1189,24 +1189,33 @@ class MainActivity : ComponentActivity() {
                                             derivedStateOf { playerBottomSheetState.progress >= 0.6f }
                                         }
                                         // the bar slides away as the player opens, and freezes translation past 0.6 once alpha reaches 0 so invisible chrome stops moving and firing layout callbacks
-                                        val barMotion = Modifier
+                                        val barVisual = Modifier
                                             .align(Alignment.BottomCenter)
                                             .launchRise(order = 3)
                                             .height(bottomInset + navPadding)
-                                            // the fading tabs ignore taps once the player starts opening, checked as each touch comes in
-                                            .pointerInput(playerBottomSheetState) {
-                                                awaitPointerEventScope {
-                                                    while (true) {
-                                                        val event = awaitPointerEvent(PointerEventPass.Initial)
-                                                        if (playerBottomSheetState.progress > 0.01f) event.changes.forEach { it.consume() }
-                                                    }
-                                                }
-                                            }
                                             .graphicsLayer {
                                                 val progress = playerBottomSheetState.progress.coerceIn(0f, 1f)
                                                 val a = (1f - progress / 0.6f).coerceIn(0f, 1f)
                                                 alpha = a
                                                 translationY = navBarTotalHeight.toPx() * progress.coerceAtMost(0.6f)
+                                            }
+                                        // the fading tabs ignore taps once the player starts opening, checked as each touch comes in; kept off full-width wrapper boxes so they never block siblings underneath
+                                        val barTapGuard = Modifier.pointerInput(playerBottomSheetState) {
+                                            awaitPointerEventScope {
+                                                while (true) {
+                                                    val event = awaitPointerEvent(PointerEventPass.Initial)
+                                                    if (playerBottomSheetState.progress > 0.01f) event.changes.forEach { it.consume() }
+                                                }
+                                            }
+                                        }
+                                        val barMotion = barVisual.then(barTapGuard)
+                                        val railVisual = Modifier
+                                            .launchRise(order = 3)
+                                            .graphicsLayer {
+                                                val progress = playerBottomSheetState.progress.coerceIn(0f, 1f)
+                                                alpha = (1f - progress / 0.6f).coerceIn(0f, 1f)
+                                                val dir = if (wideBar?.railOnLeft == true) -1f else 1f
+                                                translationX = dir * 84.dp.toPx() * progress.coerceAtMost(0.6f)
                                             }
                                         val chromeObscured = remember(chromeHidden) { { chromeHidden.value } }
                                         val withPlayerNow: (() -> Float)? = if (wideBar != null) {
@@ -1224,7 +1233,7 @@ class MainActivity : ComponentActivity() {
                                                 bar = wideBar,
                                                 withPlayer = withPlayerNow,
                                                 pureBlack = pureBlack,
-                                                modifier = barMotion.fillMaxWidth(),
+                                                modifier = barVisual.fillMaxWidth(),
                                                 obscured = chromeObscured,
                                             )
                                         }
@@ -1268,21 +1277,24 @@ class MainActivity : ComponentActivity() {
                                                 val selectedTabRoute by remember(navigationItems) {
                                                     derivedStateOf { com.mochyy.mochymusic.ui.component.owningTab(backStack, navigationItems) }
                                                 }
-                                                com.mochyy.mochymusic.ui.component.WideBarTabs(
+                                                com.mochyy.mochymusic.ui.component.WideNavRail(
                                                     bar = wideBar,
-                                                    withPlayer = withPlayerNow,
                                                     navigationItems = navigationItems,
                                                     selectedTabRoute = selectedTabRoute,
                                                     onItemClick = onNavItemClick,
+                                                    pureBlack = pureBlack,
                                                     onSearchDoubleTap = onSearchDoubleTap,
-                                                    modifier = barMotion.fillMaxWidth(),
+                                                    obscured = chromeObscured,
+                                                    modifier = railVisual,
+                                                    pillModifier = barTapGuard,
                                                 )
                                             }
                                             com.mochyy.mochymusic.ui.component.WideBarExtras(
                                                 bar = wideBar,
                                                 withPlayer = withPlayerNow,
                                                 shown = !playerBottomSheetState.isDismissed,
-                                                modifier = barMotion.fillMaxWidth(),
+                                                modifier = barVisual.fillMaxWidth(),
+                                                rowModifier = barTapGuard,
                                             )
                                         } else {
                                             // isolate nav route reads here so switching tabs only recomposes the bar, never the player sheet
@@ -1372,6 +1384,11 @@ class MainActivity : ComponentActivity() {
                                         Modifier
                                             .fillMaxSize()
                                             .windowInsetsPadding(WindowInsets.stableSystemBars.only(WindowInsetsSides.Horizontal))
+                                            .then(
+                                                if (wideBar != null) {
+                                                    Modifier.padding(start = wideBar.contentLeftPadding, end = wideBar.contentRightPadding)
+                                                } else Modifier
+                                            )
                                             // the zoom moves the whole layer without recording it again for every finger position
                                             .glassRoot(
                                                 glassState,

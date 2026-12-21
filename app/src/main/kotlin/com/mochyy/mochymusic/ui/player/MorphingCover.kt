@@ -566,13 +566,13 @@ fun MorphingCover(
         val miniArtX = pillFrame.start + 8.dp
         val miniArtY = (miniHeight - miniArtHeight) / 2
 
-        val miniPlaySize = 36.dp * miniScale
-        val miniSkipSize = 36.dp * miniScale
+        val miniPlaySize = if (pillFrame.merged) (40.dp * miniScale).coerceAtLeast(38.dp) else 36.dp * miniScale
+        val miniSkipSize = if (pillFrame.merged) (40.dp * miniScale).coerceAtLeast(38.dp) else 36.dp * miniScale
         val miniSkipX = maxWidth - pillFrame.end - 12.dp - miniSkipSize
         val miniSkipY = (miniHeight - miniSkipSize) / 2
-        val miniPlayX = miniSkipX - 8.dp - miniPlaySize
+        val miniPlayX = miniSkipX - (if (pillFrame.merged) 4.dp else 8.dp) - miniPlaySize
         val miniPlayY = (miniHeight - miniPlaySize) / 2
-        val miniPrevX = miniPlayX - 8.dp - miniSkipSize
+        val miniPrevX = miniPlayX - (if (pillFrame.merged) 4.dp else 8.dp) - miniSkipSize
         val firstButtonX = if (pillFrame.withPrevious) miniPrevX else miniPlayX
 
         val artBox = coverArtBox(coverStyle, maxWidth, maxHeight, statusBarTop)

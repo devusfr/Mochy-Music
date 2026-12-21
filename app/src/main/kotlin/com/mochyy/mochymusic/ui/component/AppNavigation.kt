@@ -337,7 +337,7 @@ internal fun RowScope.NavTab(
 
 /** a tab's two icons, the filled one fading in over the outline as the tab lights up */
 @Composable
-private fun TabIcons(
+internal fun TabIcons(
     screen: Screens,
     unlitIcon: androidx.compose.ui.graphics.painter.Painter,
     litIcon: androidx.compose.ui.graphics.painter.Painter,
