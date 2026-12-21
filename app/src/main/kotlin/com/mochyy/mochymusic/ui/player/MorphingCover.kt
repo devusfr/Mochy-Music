@@ -646,7 +646,7 @@ fun MorphingCover(
         }
     }
 
-    val miniPlaySize = 36.dp * miniScale
+    val miniPlaySize = if (pillFrame.merged) (40.dp * miniScale).coerceAtLeast(38.dp) else 36.dp * miniScale
 
     // hold threshold states without delegating at root so mid-spring crossings never recompose morphing cover
     val longPressEnabledState = remember {
