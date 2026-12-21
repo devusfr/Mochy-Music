@@ -1384,11 +1384,6 @@ class MainActivity : ComponentActivity() {
                                         Modifier
                                             .fillMaxSize()
                                             .windowInsetsPadding(WindowInsets.stableSystemBars.only(WindowInsetsSides.Horizontal))
-                                            .then(
-                                                if (wideBar != null) {
-                                                    Modifier.padding(start = wideBar.contentLeftPadding, end = wideBar.contentRightPadding)
-                                                } else Modifier
-                                            )
                                             // the zoom moves the whole layer without recording it again for every finger position
                                             .glassRoot(
                                                 glassState,
