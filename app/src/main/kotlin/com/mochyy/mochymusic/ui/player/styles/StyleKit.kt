@@ -512,6 +512,7 @@ fun Modifier.styleSongSwipe(
                                 carousel.cancelDrag()
                             },
                             onHorizontalDrag = { change, amount ->
+                                change.consume()
                                 tracker.addPointerInputChange(change)
                                 travelled += amount
                                 carousel.dragTo(travelled, size.width.toFloat(), hasPrevious, hasNext)

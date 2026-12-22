@@ -566,13 +566,14 @@ fun MorphingCover(
         val miniArtX = pillFrame.start + 8.dp
         val miniArtY = (miniHeight - miniArtHeight) / 2
 
-        val miniPlaySize = 36.dp * miniScale
-        val miniSkipSize = 36.dp * miniScale
-        val miniSkipX = maxWidth - pillFrame.end - 12.dp - miniSkipSize
+        val miniPlaySize = if (pillFrame.merged) (42.dp * miniScale).coerceAtLeast(40.dp) else 36.dp * miniScale
+        val miniSkipSize = if (pillFrame.merged) (42.dp * miniScale).coerceAtLeast(40.dp) else 36.dp * miniScale
+        val miniButtonGap = if (pillFrame.merged) 2.dp else 8.dp
+        val miniSkipX = maxWidth - pillFrame.end - (if (pillFrame.merged) 8.dp else 12.dp) - miniSkipSize
         val miniSkipY = (miniHeight - miniSkipSize) / 2
-        val miniPlayX = miniSkipX - 8.dp - miniPlaySize
+        val miniPlayX = miniSkipX - miniButtonGap - miniPlaySize
         val miniPlayY = (miniHeight - miniPlaySize) / 2
-        val miniPrevX = miniPlayX - 8.dp - miniSkipSize
+        val miniPrevX = miniPlayX - miniButtonGap - miniSkipSize
         val firstButtonX = if (pillFrame.withPrevious) miniPrevX else miniPlayX
 
         val artBox = coverArtBox(coverStyle, maxWidth, maxHeight, statusBarTop)
@@ -646,7 +647,7 @@ fun MorphingCover(
         }
     }
 
-    val miniPlaySize = 36.dp * miniScale
+    val miniPlaySize = if (pillFrame.merged) (42.dp * miniScale).coerceAtLeast(40.dp) else 36.dp * miniScale
 
     // hold threshold states without delegating at root so mid-spring crossings never recompose morphing cover
     val longPressEnabledState = remember {

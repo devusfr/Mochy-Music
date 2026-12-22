@@ -358,7 +358,15 @@ internal fun FlagshipLandscape(
         }
     }
 
-    BoxWithConstraints(modifier = modifier.fillMaxSize()) {
+    // let users swipe horizontally anywhere on the landscape player (not only the left cover) while on the main cover view
+    val fullSwipeInteractive = remember(interactive, pages, editMode) {
+        { interactive() && pages.page == PlayerPage.NONE && !editMode }
+    }
+    BoxWithConstraints(
+        modifier = modifier
+            .fillMaxSize()
+            .styleSongSwipe(fullSwipeInteractive, carousel) { connection?.player },
+    ) {
         val screenHeight = maxHeight
         val screenWidth = maxWidth
         val squareSide = minOf(maxHeight * LandscapeSquareHeightShare, maxWidth * LandscapeSquareWidthShare)
