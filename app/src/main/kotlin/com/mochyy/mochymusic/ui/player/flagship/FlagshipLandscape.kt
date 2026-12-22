@@ -365,7 +365,12 @@ internal fun FlagshipLandscape(
     BoxWithConstraints(
         modifier = modifier
             .fillMaxSize()
-            .styleSongSwipe(fullSwipeInteractive, carousel) { connection?.player },
+            .styleSongSwipe(
+                interactive = fullSwipeInteractive,
+                carousel = carousel,
+                maxSpacing = 260.dp,
+                flingThreshold = 340.dp,
+            ) { connection?.player },
     ) {
         val screenHeight = maxHeight
         val screenWidth = maxWidth
@@ -987,7 +992,7 @@ private fun BoxScope.PhoneSquareCover(
                     )
                 },
             )
-            .styleSongSwipe(interactive, carousel) { connection?.player },
+            .styleSongSwipe(interactive, carousel, maxSpacing = 260.dp, flingThreshold = 340.dp) { connection?.player },
     ) {
         CarouselPictures(carousel = carousel, fallbackUrl = thumbnailUrl, modifier = Modifier.fillMaxSize()) { url, pictureModifier ->
             AsyncImage(
@@ -1048,7 +1053,7 @@ private fun BoxScope.LandscapeDiscCover(
                     detectTapGestures(onTap = { onTap() })
                 },
             )
-            .styleSongSwipe(interactive, carousel) { connection?.player },
+            .styleSongSwipe(interactive, carousel, maxSpacing = 260.dp, flingThreshold = 340.dp) { connection?.player },
     ) {
         DiscCoverStack(
             style = style,
@@ -1093,7 +1098,7 @@ private fun BoxScope.LandscapeRecord(
             .width(width)
             .fillMaxHeight()
             .then(studioModifier)
-            .styleSongSwipe(interactive, carousel) { connection.player },
+            .styleSongSwipe(interactive, carousel, maxSpacing = 260.dp, flingThreshold = 340.dp) { connection.player },
     )
 }
 
@@ -1135,7 +1140,7 @@ private fun BoxScope.LandscapeCover(
                     )
                 },
             )
-            .styleSongSwipe(interactive, carousel) { connection?.player }
+            .styleSongSwipe(interactive, carousel, maxSpacing = 260.dp, flingThreshold = 340.dp) { connection?.player }
             .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
             .drawWithCache {
                 val from = size.width * (1f - fadeShare)
@@ -1476,7 +1481,7 @@ private fun BoxScope.SquareCover(coverWidth: Dp, thumbnailUrl: String?, interact
                 .size(side)
                 .shadow(28.dp, RoundedCornerShape(18.dp))
                 .clip(RoundedCornerShape(18.dp))
-                .styleSongSwipe(interactive, carousel) { connection?.player },
+                .styleSongSwipe(interactive, carousel, maxSpacing = 260.dp, flingThreshold = 340.dp) { connection?.player },
         ) {
             CarouselPictures(carousel = carousel, fallbackUrl = thumbnailUrl, modifier = Modifier.fillMaxSize()) { url, pictureModifier ->
                 AsyncImage(

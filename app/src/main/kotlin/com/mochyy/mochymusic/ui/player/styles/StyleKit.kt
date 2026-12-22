@@ -481,11 +481,19 @@ fun Modifier.styleSongSwipe(
     interactive: () -> Boolean,
     carousel: com.mochyy.mochymusic.ui.player.SongCarousel?,
     player: () -> androidx.media3.common.Player?,
+    // caps the drag distance needed for one song on wide landscape containers so a normal thumb swipe commits cleanly
+    maxSpacing: Dp? = null,
+    flingThreshold: Dp = SwipeFling,
 ): Modifier =
     this.then(
-            if (carousel == null) Modifier else Modifier.pointerInput(interactive, carousel) {
+            if (carousel == null) Modifier else Modifier.pointerInput(interactive, carousel, maxSpacing, flingThreshold) {
                 val tracker = androidx.compose.ui.input.pointer.util.VelocityTracker()
-                val flingPx = SwipeFling.toPx()
+                val flingPx = flingThreshold.toPx()
+                val maxSpacingPx = maxSpacing?.toPx()
+                fun effectiveSpacing(): Float {
+                    val w = size.width.toFloat().coerceAtLeast(1f)
+                    return if (maxSpacingPx != null) minOf(w, maxSpacingPx) else w
+                }
                 var travelled = 0f
                 var hasPrevious = false
                 var hasNext = false
@@ -505,7 +513,7 @@ fun Modifier.styleSongSwipe(
                             },
                             onDragEnd = {
                                 mine = false
-                                carousel.release(travelled, tracker.calculateVelocity().x, size.width.toFloat(), flingPx, player())
+                                carousel.release(travelled, tracker.calculateVelocity().x, effectiveSpacing(), flingPx, player())
                             },
                             onDragCancel = {
                                 mine = false
@@ -515,7 +523,7 @@ fun Modifier.styleSongSwipe(
                                 change.consume()
                                 tracker.addPointerInputChange(change)
                                 travelled += amount
-                                carousel.dragTo(travelled, size.width.toFloat(), hasPrevious, hasNext)
+                                carousel.dragTo(travelled, effectiveSpacing(), hasPrevious, hasNext)
                             },
                         )
                     } finally {
